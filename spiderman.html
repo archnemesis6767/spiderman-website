@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spider-Man — The Whole Story</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;700&family=Oswald:wght@700&display=swap');
+
+  :root {
+    --red: #E01010;
+    --deep-red: #8B0000;
+    --blue: #1A1AFF;
+    --deep-blue: #00008B;
+    --white: #F5F5F5;
+    --dark: #0A0A0A;
+    --mid: #111111;
+    --card-bg: #141414;
+    --accent: #E01010;
+    --web-color: rgba(255,255,255,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── CANVAS WEB BACKGROUND ─── */
+  #web-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.18;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    backdrop-filter: blur(6px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--red);
+    text-shadow: 0 0 20px rgba(224,16,16,0.6);
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--red); }
+
+  /* ─── HERO ─── */
+  #hero {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(139,0,0,0.35) 0%, rgba(0,0,139,0.15) 50%, transparent 80%);
+  }
+
+  .spider-svg-container {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.06;
+  }
+  .spider-svg-container svg { width: 80vmin; height: 80vmin; }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 16vw, 14rem);
+    line-height: 0.88;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #fff 30%, #E01010 70%, #8B0000 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: heroSlam 0.6s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-sub {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 3rem);
+    letter-spacing: 8px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .hero-desc {
+    max-width: 520px;
+    margin: 28px auto 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.55);
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 1.8s forwards;
+  }
+  .scroll-cue span {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollPulse 1.6s infinite;
+  }
+
+  /* ─── WEB SLINGER ─── */
+  .web-slinger {
+    position: absolute;
+    top: 0;
+    right: 60px;
+    width: 340px;
+    opacity: 0;
+    animation: spiderDrop 1.2s 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    transform-origin: top center;
+  }
+  .web-slinger svg { width: 100%; }
+
+  /* ─── SECTIONS ─── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 40px;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 48px;
+  }
+
+  /* ─── ORIGIN ─── */
+  #origin {
+    background: linear-gradient(to bottom, var(--dark), #0d0005, var(--dark));
+  }
+
+  .origin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .origin-text p {
+    color: rgba(255,255,255,0.65);
+    line-height: 1.85;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .origin-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spider-bite-anim {
+    width: 280px;
+    height: 280px;
+    position: relative;
+  }
+
+  .bite-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(224,16,16,0.3);
+    animation: ripple 2.5s infinite;
+  }
+  .bite-ring:nth-child(2) { animation-delay: 0.8s; }
+  .bite-ring:nth-child(3) { animation-delay: 1.6s; }
+
+  .bite-center {
+    position: absolute;
+    inset: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(224,16,16,0.6) 0%, rgba(139,0,0,0.2) 60%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bite-center svg {
+    width: 80px;
+    animation: spiderPulse 2s infinite alternate;
+  }
+
+  /* ─── POWERS ─── */
+  #powers {
+    background: linear-gradient(to bottom, var(--dark), #00000d);
+  }
+
+  .powers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .power-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 36px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s;
+    cursor: default;
+  }
+  .power-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(224,16,16,0.08), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .power-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: rgba(224,16,16,0.4);
+  }
+  .power-card:hover::before { opacity: 1; }
+
+  .power-icon {
+    font-size: 2.5rem;
+    margin-bottom: 16px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(224,16,16,0.5));
+  }
+  .power-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .power-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+  }
+  .power-stat {
+    margin-top: 20px;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .power-stat-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--deep-red), var(--red));
+    border-radius: 99px;
+    width: 0%;
+    transition: width 1.4s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  /* ─── SUITS ─── */
+  #suits {
+    background: linear-gradient(to bottom, #00000d, #050010, var(--dark));
+  }
+
+  .suits-scroll {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    padding-bottom: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--red) transparent;
+  }
+
+  .suit-card {
+    min-width: 240px;
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .suit-card:hover {
+    transform: translateY(-12px);
+    border-color: rgba(255,255,255,0.2);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  }
+  .suit-emoji { font-size: 3.5rem; margin-bottom: 16px; display: block; }
+  .suit-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .suit-year {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+  .suit-desc {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.65;
+  }
+
+  /* ─── FACTS ─── */
+  #facts {
+    background: linear-gradient(to bottom, var(--dark), #0a000a);
+  }
+
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .fact-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s, border-color 0.35s;
+  }
+  .fact-card:hover {
+    transform: translateX(6px);
+    border-color: rgba(224,16,16,0.35);
+  }
+  .fact-card::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .fact-card:hover::after { transform: scaleY(1); }
+
+  .fact-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    line-height: 1;
+    color: rgba(224,16,16,0.25);
+    position: absolute;
+    top: 16px; right: 20px;
+    letter-spacing: 2px;
+  }
+  .fact-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .fact-body {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+  }
+
+  /* ─── VILLAINS ─── */
+  #villains {
+    background: linear-gradient(to bottom, #0a000a, var(--dark));
+  }
+
+  .villains-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .villain-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 28px 20px;
+    text-align: center;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .villain-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .villain-card:hover { transform: scale(1.04); }
+  .villain-card:hover::before { opacity: 1; }
+
+  .villain-goblin::before { background: linear-gradient(135deg, rgba(80,200,0,0.1), transparent); }
+  .villain-venom::before  { background: linear-gradient(135deg, rgba(60,0,80,0.3), transparent); }
+  .villain-ock::before    { background: linear-gradient(135deg, rgba(200,200,0,0.08), transparent); }
+  .villain-lizard::before { background: linear-gradient(135deg, rgba(0,200,60,0.08), transparent); }
+
+  .villain-emoji { font-size: 3rem; display: block; margin-bottom: 14px; }
+  .villain-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .villain-real {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .villain-desc {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.65;
+  }
+  .threat-level {
+    margin-top: 14px;
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+  }
+  .threat-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+  }
+  .threat-dot.active { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+  /* ─── STATS ─── */
+  #stats {
+    background: linear-gradient(to bottom, var(--dark), #0d0005, var(--dark));
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    text-align: center;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 1;
+    background: linear-gradient(135deg, #fff, var(--red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    counter-reset: num var(--n);
+  }
+  .stat-label {
+    margin-top: 8px;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ─── QUOTE ─── */
+  #quote {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+  }
+  .quote-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(139,0,0,0.25) 0%, transparent 70%);
+  }
+  .quote-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 120px 40px;
+    text-align: center;
+  }
+  .quote-mark {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8rem;
+    color: rgba(224,16,16,0.2);
+    line-height: 0.6;
+    margin-bottom: 20px;
+    display: block;
+  }
+  .quote-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 3.8rem);
+    line-height: 1.15;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+  .quote-attr {
+    margin-top: 24px;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 48px 40px;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--red);
+    margin-bottom: 12px;
+  }
+  .footer-sub {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.25);
+    text-transform: uppercase;
+  }
+
+  /* ─── REVEAL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ─── KEYFRAMES ─── */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px); }
+  }
+  @keyframes heroSlam {
+    from { opacity: 0; transform: scale(1.3); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes spiderDrop {
+    from { opacity: 0; transform: translateY(-100%) rotate(-5deg); }
+    to   { opacity: 1; transform: translateY(0) rotate(0deg); }
+  }
+  @keyframes ripple {
+    0%   { transform: scale(0.6); opacity: 0.8; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+  @keyframes spiderPulse {
+    from { transform: scale(0.9); filter: drop-shadow(0 0 8px rgba(224,16,16,0.4)); }
+    to   { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(224,16,16,0.8)); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(1.1); }
+  }
+  @keyframes webSway {
+    0%, 100% { transform: rotate(-3deg) translateX(0); }
+    50%       { transform: rotate(3deg) translateX(10px); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-12px); }
+  }
+
+  .float { animation: float 4s ease-in-out infinite; }
+
+  /* ─── PARALLAX BG SHAPES ─── */
+  .bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── CURSOR SPIDER ─── */
+  #cursor-web {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(224,16,16,0.6);
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--red);
+    transform: translate(-50%, -50%);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .origin-grid, .powers-grid { grid-template-columns: 1fr; }
+    .villains-row { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .facts-grid { grid-template-columns: 1fr; }
+    .web-slinger { display: none; }
+    .section-inner { padding: 70px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* ─── PARTICLE WEBS ─── */
+  .web-thread {
+    position: absolute;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
+    width: 1px;
+    transform-origin: top center;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor-web"></div>
+<div id="cursor-dot"></div>
+
+<!-- Animated web canvas -->
+<canvas id="web-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SPIDER-MAN</div>
+  <ul class="nav-links">
+    <li><a href="#origin">Origin</a></li>
+    <li><a href="#powers">Powers</a></li>
+    <li><a href="#suits">Suits</a></li>
+    <li><a href="#villains">Villains</a></li>
+    <li><a href="#facts">Facts</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <div class="spider-svg-container">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="100" rx="80" ry="80" stroke="white" stroke-width="0.5"/>
+      <ellipse cx="100" cy="100" rx="55" ry="55" stroke="white" stroke-width="0.5"/>
+      <ellipse cx="100" cy="100" rx="30" ry="30" stroke="white" stroke-width="0.5"/>
+      <line x1="100" y1="20" x2="100" y2="180" stroke="white" stroke-width="0.5"/>
+      <line x1="20" y1="100" x2="180" y2="100" stroke="white" stroke-width="0.5"/>
+      <line x1="33" y1="33" x2="167" y2="167" stroke="white" stroke-width="0.5"/>
+      <line x1="167" y1="33" x2="33" y2="167" stroke="white" stroke-width="0.5"/>
+    </svg>
+  </div>
+
+  <!-- Hanging Spider-Man figure -->
+  <div class="web-slinger float">
+    <svg viewBox="0 0 200 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Web line -->
+      <line x1="100" y1="0" x2="100" y2="60" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <!-- Body -->
+      <ellipse cx="100" cy="110" rx="32" ry="42" fill="#E01010"/>
+      <!-- Head -->
+      <circle cx="100" cy="68" r="22" fill="#E01010"/>
+      <!-- Face web lines -->
+      <path d="M78 68 Q100 55 122 68" stroke="#1A1AFF" stroke-width="1.5" fill="none"/>
+      <path d="M80 76 Q100 63 120 76" stroke="#1A1AFF" stroke-width="1.2" fill="none"/>
+      <!-- Eyes -->
+      <ellipse cx="91" cy="62" rx="9" ry="6" fill="white" transform="rotate(-10 91 62)"/>
+      <ellipse cx="109" cy="62" rx="9" ry="6" fill="white" transform="rotate(10 109 62)"/>
+      <!-- Legs -->
+      <path d="M90 148 L70 200 L60 230" stroke="#1A1AFF" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M110 148 L130 200 L140 230" stroke="#1A1AFF" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <!-- Arms webbing out -->
+      <path d="M68 105 L20 80 L5 90" stroke="#E01010" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M132 105 L180 80 L195 90" stroke="#E01010" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <!-- Web lines from hand -->
+      <path d="M5 90 Q-10 100 5 110" stroke="rgba(255,255,255,0.6)" stroke-width="1" fill="none"/>
+      <!-- Web pattern on body -->
+      <path d="M78 90 Q100 78 122 90" stroke="#8B0000" stroke-width="1" fill="none"/>
+      <path d="M72 105 Q100 90 128 105" stroke="#8B0000" stroke-width="1" fill="none"/>
+      <path d="M75 120 Q100 107 125 120" stroke="#8B0000" stroke-width="1" fill="none"/>
+      <!-- Belt line -->
+      <rect x="68" y="138" width="64" height="8" rx="4" fill="#1A1AFF"/>
+      <!-- Feet -->
+      <ellipse cx="60" cy="234" rx="12" ry="6" fill="#1A1AFF"/>
+      <ellipse cx="140" cy="234" rx="12" ry="6" fill="#1A1AFF"/>
+    </svg>
+  </div>
+
+  <div class="hero-eyebrow">New York City's Friendly Neighborhood Hero</div>
+  <h1 class="hero-title">SPIDER-MAN</h1>
+  <div class="hero-sub">Peter Benjamin Parker</div>
+  <p class="hero-desc">From a radioactive spider bite to protecting all of New York — the complete story of the world's most beloved superhero.</p>
+
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─── ORIGIN ─── -->
+<section id="origin">
+  <div class="section-inner">
+    <div class="section-label reveal">Origin Story</div>
+    <h2 class="section-title reveal reveal-delay-1">THE BITE THAT<br>CHANGED EVERYTHING</h2>
+
+    <div class="origin-grid">
+      <div class="origin-text">
+        <p class="reveal reveal-delay-2">Peter Parker was born on August 10, 1962, to Richard and Mary Parker. Orphaned at a young age after his parents were killed on a secret mission, he was raised by his Aunt May and Uncle Ben in Forest Hills, Queens, New York.</p>
+        <p class="reveal reveal-delay-3">An intellectually gifted but socially awkward teenager, Peter excelled in science and photography. His life changed forever on a school field trip to Oscorp's science exhibit, where a genetically engineered radioactive spider bit him on the hand.</p>
+        <p class="reveal reveal-delay-4">Overnight, Peter developed superhuman strength, agility, the ability to cling to walls, and a precognitive "spider-sense." He invented web-shooters using his chemistry knowledge, becoming Spider-Man — but not before tragedy struck when Uncle Ben was murdered by a burglar Peter had failed to stop.</p>
+        <p class="reveal reveal-delay-5">That night, a lesson was seared into him forever: <em style="color: var(--red);">"With great power comes great responsibility."</em></p>
+      </div>
+      <div class="origin-visual reveal reveal-delay-2">
+        <div class="spider-bite-anim">
+          <div class="bite-ring"></div>
+          <div class="bite-ring"></div>
+          <div class="bite-ring"></div>
+          <div class="bite-center">
+            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Simple spider shape -->
+              <circle cx="40" cy="40" r="14" fill="#E01010"/>
+              <!-- Legs -->
+              <line x1="26" y1="32" x2="8" y2="18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="24" y1="40" x2="4" y2="36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="26" y1="48" x2="8" y2="62" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="54" y1="32" x2="72" y2="18" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="56" y1="40" x2="76" y2="36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="54" y1="48" x2="72" y2="62" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="34" cy="36" r="3" fill="white"/>
+              <circle cx="46" cy="36" r="3" fill="white"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── POWERS ─── -->
+<section id="powers">
+  <div class="section-inner">
+    <div class="section-label reveal">Abilities</div>
+    <h2 class="section-title reveal reveal-delay-1">SUPERHUMAN<br>POWERS</h2>
+
+    <div class="powers-grid">
+      <div class="power-card reveal reveal-delay-1">
+        <span class="power-icon">🕸️</span>
+        <div class="power-name">Web-Slinging</div>
+        <p class="power-desc">Peter's self-invented web-shooters fire a fluid that solidifies into incredibly strong, sticky webbing capable of supporting multiple tons. He swings between skyscrapers at high speed.</p>
+        <div class="power-stat"><div class="power-stat-fill" style="--w:90%"></div></div>
+      </div>
+
+      <div class="power-card reveal reveal-delay-2">
+        <span class="power-icon">⚡</span>
+        <div class="power-name">Spider-Sense</div>
+        <p class="power-desc">A preternatural early-warning system that alerts Peter to danger before it arrives — allowing him to dodge bullets, avoid ambushes, and react faster than humanly possible.</p>
+        <div class="power-stat"><div class="power-stat-fill" style="--w:95%"></div></div>
+      </div>
+
+      <div class="power-card reveal reveal-delay-3">
+        <span class="power-icon">💪</span>
+        <div class="power-name">Super Strength</div>
+        <p class="power-desc">Spider-Man can lift approximately 10 tons. He's caught falling cars, held up collapsing buildings, and traded punches with the Hulk without sustaining fatal injuries.</p>
+        <div class="power-stat"><div class="power-stat-fill" style="--w:85%"></div></div>
+      </div>
+
+      <div class="power-card reveal reveal-delay-1">
+        <span class="power-icon">🧗</span>
+        <div class="power-name">Wall-Crawling</div>
+        <p class="power-desc">Microscopic hairs on Peter's hands and feet create a molecular bond with virtually any surface — glass, ice, or metal — allowing him to scale walls and hang from ceilings.</p>
+        <div class="power-stat"><div class="power-stat-fill" style="--w:100%"></div></div>
+      </div>
+
+      <div class="power-card reveal reveal-delay-2">
+        <span class="power-icon">🔬</span>
+        <div class="power-name">Genius Intellect</div>
+        <p class="power-desc">Peter is a polymath with expertise in physics, chemistry, biology, and engineering. He built his web-shooters as a teenager and has invented technology that rivals Stark Industries.</p>
+        <div class="power-stat"><div class="power-stat-fill" style="--w:98%"></div></div>
+      </div>
+
+      <div class="power-card reveal reveal-delay-3">
+        <span class="power-icon">🩹</span>
+        <div class="power-name">Accelerated Healing</div>
+        <p class="power-desc">His metabolism is dramatically accelerated, allowing injuries that would incapacitate others to heal in hours. He has survived wounds that should have been fatal multiple times.</p>
+        <div class="power-stat"><div class="power-stat-fill" style="--w:78%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SUITS ─── -->
+<section id="suits">
+  <div class="section-inner">
+    <div class="section-label reveal">Wardrobe</div>
+    <h2 class="section-title reveal reveal-delay-1">ICONIC SUITS<br>ACROSS THE YEARS</h2>
+
+    <div class="suits-scroll reveal reveal-delay-2">
+      <div class="suit-card">
+        <span class="suit-emoji">🔴</span>
+        <div class="suit-name">Classic Suit</div>
+        <div class="suit-year">1962 — Present</div>
+        <p class="suit-desc">The original red-and-blue suit. Homemade from a wrestling costume, it became one of the most recognizable outfits in all of fiction.</p>
+      </div>
+      <div class="suit-card">
+        <span class="suit-emoji">⚫</span>
+        <div class="suit-name">Black Symbiote</div>
+        <div class="suit-year">1984</div>
+        <p class="suit-desc">An alien symbiote that amplified Peter's powers but fed on his aggression. He rejected it — the symbiote later bonded with Eddie Brock to become Venom.</p>
+      </div>
+      <div class="suit-card">
+        <span class="suit-emoji">🦾</span>
+        <div class="suit-name">Iron Spider</div>
+        <div class="suit-year">2006</div>
+        <p class="suit-desc">Built by Tony Stark with three mechanical spider-arms, enhanced HUD, and onboard AI. Capable of space travel and extreme environments.</p>
+      </div>
+      <div class="suit-card">
+        <span class="suit-emoji">🕷️</span>
+        <div class="suit-name">Stealth Suit</div>
+        <div class="suit-year">2012</div>
+        <p class="suit-desc">The "Big Time" stealth suit built by Peter himself while working at Horizon Labs. Features invisibility cloaking and audio disruption.</p>
+      </div>
+      <div class="suit-card">
+        <span class="suit-emoji">⚙️</span>
+        <div class="suit-name">Superior Suit</div>
+        <div class="suit-year">2013</div>
+        <p class="suit-desc">Worn by Doctor Octopus who had transferred his mind into Peter's body. Features mechanical arms and a more sinister design philosophy.</p>
+      </div>
+      <div class="suit-card">
+        <span class="suit-emoji">🎓</span>
+        <div class="suit-name">Homemade MCU</div>
+        <div class="suit-year">2016</div>
+        <p class="suit-desc">The scrappy, literal homemade suit Peter wore before Tony Stark upgraded him. A beloved tribute to Peter's resourcefulness.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FACTS ─── -->
+<section id="facts">
+  <div class="section-inner">
+    <div class="section-label reveal">Little-Known Details</div>
+    <h2 class="section-title reveal reveal-delay-1">WILD FACTS YOU<br>DIDN'T KNOW</h2>
+
+    <div class="facts-grid">
+      <div class="fact-card reveal reveal-delay-1">
+        <div class="fact-num">01</div>
+        <div class="fact-title">The Rejected Character</div>
+        <p class="fact-body">Marvel publisher Martin Goodman initially rejected Spider-Man, telling Stan Lee that nobody would like a teenager superhero who wasn't a sidekick, and that people hate spiders. He was wrong.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-2">
+        <div class="fact-num">02</div>
+        <div class="fact-title">First Superhero with Flaws</div>
+        <p class="fact-body">Peter Parker revolutionized comics by being the first hero to have real-world problems: rent, school, girl trouble, and self-doubt. Before Spider-Man, heroes were mostly flawless icons.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-3">
+        <div class="fact-num">03</div>
+        <div class="fact-title">The Web Fluid Formula</div>
+        <p class="fact-body">Peter's web fluid is one of Marvel's greatest unsolved mysteries. The formula has never been fully revealed. It's stronger than steel cable by weight and dissolves within an hour.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-4">
+        <div class="fact-num">04</div>
+        <div class="fact-title">He Beat the Hulk</div>
+        <p class="fact-body">Spider-Man has defeated the Hulk in direct combat — not once, but multiple times. His spider-sense lets him evade nearly every blow, and his strength is far greater than his lean frame suggests.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-1">
+        <div class="fact-num">05</div>
+        <div class="fact-title">He's Been Dead (Twice)</div>
+        <p class="fact-body">Peter Parker has officially died and been resurrected in the comics. Most notably, Doctor Octopus swapped their minds, and Peter died inside Otto's failing body before returning via a psychic imprint.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-2">
+        <div class="fact-num">06</div>
+        <div class="fact-title">The Cosmic Spider-Man</div>
+        <p class="fact-body">During the "Acts of Vengeance" storyline, Peter temporarily absorbed the power of the Captain Universe Force, becoming Cosmic Spider-Man — nearly omnipotent, and unbeatable by any villain in existence.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-3">
+        <div class="fact-num">07</div>
+        <div class="fact-title">Real Swing Physics</div>
+        <p class="fact-body">Scientists have calculated that Spider-Man's swinging through Manhattan would require web attachment points at specific heights and angles. His depicted swinging is surprisingly consistent with real physics.</p>
+      </div>
+      <div class="fact-card reveal reveal-delay-4">
+        <div class="fact-num">08</div>
+        <div class="fact-title">Most Adaptations Ever</div>
+        <p class="fact-body">Spider-Man holds the Guinness World Record for the most portrayals of a superhero in film and TV. Over 10 different actors have played Peter Parker / Spider-Man across live-action productions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── VILLAINS ─── -->
+<section id="villains">
+  <div class="section-inner">
+    <div class="section-label reveal">Rogues Gallery</div>
+    <h2 class="section-title reveal reveal-delay-1">THE GREATEST<br>ENEMIES</h2>
+
+    <div class="villains-row">
+      <div class="villain-card villain-goblin reveal reveal-delay-1">
+        <span class="villain-emoji">🎃</span>
+        <div class="villain-name">Green Goblin</div>
+        <div class="villain-real">Norman Osborn</div>
+        <p class="villain-desc">Spider-Man's greatest nemesis. Murdered Gwen Stacy. CEO turned madman. Drove Peter to his darkest moments.</p>
+        <div class="threat-level">
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+        </div>
+      </div>
+      <div class="villain-card villain-venom reveal reveal-delay-2">
+        <span class="villain-emoji">🖤</span>
+        <div class="villain-name">Venom</div>
+        <div class="villain-real">Eddie Brock</div>
+        <p class="villain-desc">The alien symbiote that once bonded with Peter now fuels his greatest rival. Immune to spider-sense. Lethal.</p>
+        <div class="threat-level">
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot"></div>
+        </div>
+      </div>
+      <div class="villain-card villain-ock reveal reveal-delay-3">
+        <span class="villain-emoji">🐙</span>
+        <div class="villain-name">Doctor Octopus</div>
+        <div class="villain-real">Otto Octavius</div>
+        <p class="villain-desc">A genius gone rogue with four mechanical arms. Once literally became Spider-Man. Peter's intellectual equal.</p>
+        <div class="threat-level">
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot"></div>
+        </div>
+      </div>
+      <div class="villain-card villain-lizard reveal reveal-delay-4">
+        <span class="villain-emoji">🦎</span>
+        <div class="villain-name">The Lizard</div>
+        <div class="villain-real">Dr. Curtis Connors</div>
+        <p class="villain-desc">A scientist who tried to regrow his lost arm using lizard DNA. Tragically, Peter considers him a mentor and friend.</p>
+        <div class="threat-level">
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot active"></div>
+          <div class="threat-dot"></div>
+          <div class="threat-dot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS ─── -->
+<section id="stats">
+  <div class="section-inner">
+    <div class="section-label reveal" style="justify-content:center">By the Numbers</div>
+    <div class="stats-grid">
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-num" data-target="60">0</div>
+        <div class="stat-label">Years of History</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-num" data-target="10000">0</div>
+        <div class="stat-label">Comic Issues</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-3">
+        <div class="stat-num" data-target="10">0</div>
+        <div class="stat-label">Film Actors</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-4">
+        <div class="stat-num" data-target="200">0</div>
+        <div class="stat-label">Villains Faced</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUOTE ─── -->
+<section id="quote">
+  <div class="quote-bg"></div>
+  <div class="quote-inner">
+    <span class="quote-mark reveal">"</span>
+    <div class="quote-text reveal reveal-delay-1">WITH GREAT POWER COMES GREAT RESPONSIBILITY</div>
+    <div class="quote-attr reveal reveal-delay-2">— Uncle Ben Parker</div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-logo">🕷 SPIDER-MAN</div>
+  <div class="footer-sub">Your Friendly Neighborhood Hero Since 1962 · Marvel Comics</div>
+</footer>
+
+<script>
+// ─── CUSTOM CURSOR ───
+const cursorRing = document.getElementById('cursor-web');
+const cursorDot  = document.getElementById('cursor-dot');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animateCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  cursorDot.style.left  = mx + 'px';
+  cursorDot.style.top   = my + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+document.querySelectorAll('a, .power-card, .suit-card, .fact-card, .villain-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.width  = '44px';
+    cursorRing.style.height = '44px';
+    cursorRing.style.borderColor = 'rgba(224,16,16,1)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.width  = '20px';
+    cursorRing.style.height = '20px';
+    cursorRing.style.borderColor = 'rgba(224,16,16,0.6)';
+  });
+});
+
+// ─── WEB CANVAS ───
+const canvas = document.getElementById('web-canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, nodes = [], mouse = {x: 0, y: 0};
+const NODE_COUNT = 60;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+for (let i = 0; i < NODE_COUNT; i++) {
+  nodes.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    r: Math.random() * 2 + 1
+  });
+}
+
+function drawWeb() {
+  ctx.clearRect(0, 0, W, H);
+  // Move nodes
+  for (const n of nodes) {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < 0 || n.x > W) n.vx *= -1;
+    if (n.y < 0 || n.y > H) n.vy *= -1;
+    // Mouse repulsion
+    const dx = n.x - mouse.x, dy = n.y - mouse.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 120) { n.x += dx/dist * 1.2; n.y += dy/dist * 1.2; }
+  }
+  // Draw threads
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i+1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 160) {
+        const alpha = 1 - d/160;
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.6})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+  }
+  // Draw dots
+  for (const n of nodes) {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(224,16,16,0.5)';
+    ctx.fill();
+  }
+  requestAnimationFrame(drawWeb);
+}
+drawWeb();
+
+// ─── REVEAL ON SCROLL ───
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+reveals.forEach(el => io.observe(el));
+
+// ─── POWER STAT BARS ───
+const statBars = document.querySelectorAll('.power-stat-fill');
+const statIo = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.width = e.target.style.getPropertyValue('--w') || '80%';
+    }
+  });
+}, { threshold: 0.3 });
+statBars.forEach(b => statIo.observe(b));
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el, target) {
+  let start = 0;
+  const dur = 1800;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target).toLocaleString();
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target.toLocaleString() + (target >= 10000 ? '+' : '');
+  };
+  requestAnimationFrame(step);
+}
+const counters = document.querySelectorAll('.stat-num[data-target]');
+const counterIo = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(e.target, parseInt(e.target.dataset.target));
+      counterIo.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => counterIo.observe(c));
+
+// ─── PARALLAX HERO ───
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.querySelector('.web-slinger').style.transform = `translateY(${y * 0.3}px)`;
+  document.querySelector('.hero-title').style.transform  = `translateY(${y * 0.15}px)`;
+});
+
+// ─── POWER CARD TILT ───
+document.querySelectorAll('.power-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) / rect.width  - 0.5;
+    const cy = (e.clientY - rect.top)  / rect.height - 0.5;
+    card.style.transform = `translateY(-8px) scale(1.02) rotateX(${-cy*12}deg) rotateY(${cx*12}deg)`;
+    card.style.perspective = '600px';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+
+// ─── VILLAIN CARD TILT ───
+document.querySelectorAll('.villain-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) / rect.width  - 0.5;
+    const cy = (e.clientY - rect.top)  / rect.height - 0.5;
+    card.style.transform = `scale(1.04) rotateX(${-cy*10}deg) rotateY(${cx*10}deg)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+// ─── WEB CLICK BURST ───
+document.addEventListener('click', e => {
+  const burst = document.createElement('div');
+  burst.style.cssText = `
+    position:fixed;left:${e.clientX}px;top:${e.clientY}px;
+    width:6px;height:6px;border-radius:50%;
+    background:rgba(224,16,16,0.8);pointer-events:none;
+    transform:translate(-50%,-50%);z-index:9998;
+    animation:burstAnim 0.6s ease-out forwards;
+  `;
+  document.body.appendChild(burst);
+  // Add radial lines
+  for (let i = 0; i < 8; i++) {
+    const line = document.createElement('div');
+    const angle = (i / 8) * 360;
+    line.style.cssText = `
+      position:fixed;left:${e.clientX}px;top:${e.clientY}px;
+      width:2px;height:40px;background:linear-gradient(to bottom,rgba(224,16,16,0.7),transparent);
+      pointer-events:none;transform-origin:top center;
+      transform:translate(-50%,0) rotate(${angle}deg);z-index:9997;
+      animation:lineBurst 0.5s ease-out forwards;
+    `;
+    document.body.appendChild(line);
+    setTimeout(() => line.remove(), 550);
+  }
+  setTimeout(() => burst.remove(), 650);
+});
+
+// Burst keyframes
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes burstAnim {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-50%) scale(5); opacity:0; }
+  }
+  @keyframes lineBurst {
+    0% { height:0; opacity:1; }
+    100% { height:50px; opacity:0; }
+  }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
